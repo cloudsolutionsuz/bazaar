@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import { CartDrawer } from "./CartDrawer";
 import { changeLanguage } from "../i18n/i18n";
 import { getMeta, trackPageView } from "../api/storefront";
 import { captureAgentRef } from "../utils/agentRef";
+import { buildThemeVars } from "../utils/colorPalette";
 
 export function Layout() {
   const { t, i18n } = useTranslation();
@@ -15,7 +16,10 @@ export function Layout() {
   const location = useLocation();
   const metaQuery = useQuery({ queryKey: ["tenant-meta"], queryFn: getMeta });
   const meta = metaQuery.data;
-  const accentStyle = meta?.themeColor ? { backgroundColor: meta.themeColor } : undefined;
+  const themeVars = useMemo(
+    () => buildThemeVars(meta?.themeColor, meta?.themeColorSecondary),
+    [meta?.themeColor, meta?.themeColorSecondary],
+  );
 
   useEffect(() => {
     trackPageView(location.pathname);
@@ -26,7 +30,7 @@ export function Layout() {
   }, [location.search]);
 
   return (
-    <div className="min-h-screen bg-sand-50">
+    <div className="min-h-screen bg-sand-50" style={themeVars as CSSProperties}>
       <header className="sticky top-0 z-30 border-b border-clay-200 bg-sand-50/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-clay-700 sm:text-xl">
@@ -56,7 +60,6 @@ export function Layout() {
             </select>
             <button
               onClick={() => setCartOpen(true)}
-              style={accentStyle}
               className="rounded-full bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-700"
             >
               {t("cart.title")}

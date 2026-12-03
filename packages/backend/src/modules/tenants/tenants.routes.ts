@@ -34,6 +34,11 @@ const updateMySettingsSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable()
     .optional(),
+  themeColorSecondary: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+    .optional(),
   description: z.string().trim().max(1000).nullable().optional(),
   inn: z.string().trim().max(20).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
@@ -57,7 +62,7 @@ tenantsRouter.patch(
   validateBody(updateMySettingsSchema),
   asyncHandler(async (req, res) => {
     const {
-      telegramChatId, themeColor, description, inn, companyName, contactPhone,
+      telegramChatId, themeColor, themeColorSecondary, description, inn, companyName, contactPhone,
       instagram, facebook, youtube, loyaltyEnabled, loyaltyPointsRate, loyaltyMinRedeem,
       minOrderAmount, paymentMethods, deliveryMinDays, deliveryMaxDays,
     } = req.body as z.infer<typeof updateMySettingsSchema>;
@@ -66,6 +71,7 @@ tenantsRouter.patch(
       data: {
         ...(telegramChatId !== undefined ? { telegramChatId: telegramChatId || null } : {}),
         ...(themeColor !== undefined ? { themeColor } : {}),
+        ...(themeColorSecondary !== undefined ? { themeColorSecondary } : {}),
         ...(description !== undefined ? { description: description || null } : {}),
         ...(inn !== undefined ? { inn: inn || null } : {}),
         ...(companyName !== undefined ? { companyName: companyName || null } : {}),

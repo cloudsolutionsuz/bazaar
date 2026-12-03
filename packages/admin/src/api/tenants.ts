@@ -4,6 +4,7 @@ import type { Tenant } from "../types/api";
 export interface UpdateMySettingsInput {
   telegramChatId?: string | null;
   themeColor?: string | null;
+  themeColorSecondary?: string | null;
   description?: string | null;
   inn?: string | null;
   companyName?: string | null;

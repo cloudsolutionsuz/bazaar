@@ -470,6 +470,7 @@
     "noLogo": "Нет лого",
     "uploadLogo": "Загрузить логотип",
     "themeColor": "Цвет магазина",
+    "themeColorSecondary": "Фоновый цвет магазина",
     "description": "Описание магазина",
     "saved": "Сохранено",
     "loyalty": "Программа лояльности",

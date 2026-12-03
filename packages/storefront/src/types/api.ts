@@ -100,6 +100,7 @@ export interface TenantMeta {
   name: string;
   logoUrl: string | null;
   themeColor: string | null;
+  themeColorSecondary: string | null;
   description: string | null;
   inn: string | null;
   companyName: string | null;

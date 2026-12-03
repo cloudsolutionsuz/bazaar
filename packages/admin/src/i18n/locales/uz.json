@@ -470,6 +470,7 @@
     "noLogo": "Logo yo'q",
     "uploadLogo": "Logotip yuklash",
     "themeColor": "Do'kon rangi",
+    "themeColorSecondary": "Do'kon fon rangi",
     "description": "Do'kon tavsifi",
     "saved": "Saqlandi",
     "loyalty": "Sodiqlik dasturi",

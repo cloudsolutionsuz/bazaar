@@ -115,6 +115,7 @@ model Tenant {
   telegramChatId String?
   logoUrl      String?
   themeColor   String?
+  themeColorSecondary String?
   description  String?
   isVip        Boolean      @default(false)
   prepaidUntil DateTime?

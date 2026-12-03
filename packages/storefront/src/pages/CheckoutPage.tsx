@@ -38,7 +38,6 @@ export function CheckoutPage() {
   const { unlockedIds: magicBoxIds } = useMagicBoxes();
   const metaQuery = useQuery({ queryKey: ["tenant-meta"], queryFn: storefrontApi.getMeta });
   const meta = metaQuery.data;
-  const accentStyle = meta?.themeColor ? { backgroundColor: meta.themeColor } : undefined;
   const configuredPaymentMethods = meta?.paymentMethods?.length ? meta.paymentMethods : null;
 
   const [customerName, setCustomerName] = useState("");
@@ -435,7 +434,6 @@ export function CheckoutPage() {
         <button
           type="submit"
           disabled={submitting || belowMinimum || metaQuery.isLoading}
-          style={accentStyle}
           className="w-full rounded-md bg-clay-600 px-4 py-3 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-50"
         >
           {t("checkout.submit")}

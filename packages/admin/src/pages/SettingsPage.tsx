@@ -12,6 +12,7 @@ export function SettingsPage() {
   const { tenant, refreshTenant } = useAuth();
   const [telegramChatId, setTelegramChatId] = useState(tenant?.telegramChatId ?? "");
   const [themeColor, setThemeColor] = useState(tenant?.themeColor ?? "#1f7a64");
+  const [themeColorSecondary, setThemeColorSecondary] = useState(tenant?.themeColorSecondary ?? "#f5faf8");
   const [description, setDescription] = useState(tenant?.description ?? "");
   const [inn, setInn] = useState(tenant?.inn ?? "");
   const [companyName, setCompanyName] = useState(tenant?.companyName ?? "");
@@ -37,6 +38,7 @@ export function SettingsPage() {
       tenantsApi.updateMySettings({
         telegramChatId: telegramChatId || null,
         themeColor: themeColor || null,
+        themeColorSecondary: themeColorSecondary || null,
         description: description || null,
         inn: inn || null,
         companyName: companyName || null,
@@ -166,6 +168,15 @@ export function SettingsPage() {
                     type="color"
                     value={themeColor}
                     onChange={(e) => setThemeColor(e.target.value)}
+                    className="h-10 w-20 rounded-md border border-gray-300"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">{t("settings.themeColorSecondary")}</label>
+                  <input
+                    type="color"
+                    value={themeColorSecondary}
+                    onChange={(e) => setThemeColorSecondary(e.target.value)}
                     className="h-10 w-20 rounded-md border border-gray-300"
                   />
                 </div>

@@ -24,8 +24,6 @@ export function CatalogPage() {
   const debouncedMinPrice = useDebouncedValue(minPrice);
   const debouncedMaxPrice = useDebouncedValue(maxPrice);
 
-  const metaQuery = useQuery({ queryKey: ["tenant-meta"], queryFn: storefrontApi.getMeta });
-  const accentStyle = metaQuery.data?.themeColor ? { backgroundColor: metaQuery.data.themeColor } : undefined;
   const [showMagicBox, setShowMagicBox] = useState(false);
   const { boxes: magicBoxes, progress: magicBoxProgress } = useMagicBoxes();
 
@@ -84,7 +82,6 @@ export function CatalogPage() {
       <div className="mb-4 flex flex-wrap gap-2">
         <button
           onClick={resetAllFilters}
-          style={noFiltersActive ? accentStyle : undefined}
           className={`rounded-full px-3 py-1 text-sm ${noFiltersActive ? "bg-clay-600 text-white" : "bg-clay-100 text-clay-700"}`}
         >
           {t("common.all")}
@@ -96,7 +93,6 @@ export function CatalogPage() {
               setCategoryId(c.id);
               resetToFirstPage();
             }}
-            style={categoryId === c.id ? accentStyle : undefined}
             className={`rounded-full px-3 py-1 text-sm ${categoryId === c.id ? "bg-clay-600 text-white" : "bg-clay-100 text-clay-700"}`}
           >
             {c.name}
@@ -107,7 +103,6 @@ export function CatalogPage() {
             setDiscountedOnly((v) => !v);
             resetToFirstPage();
           }}
-          style={discountedOnly ? accentStyle : undefined}
           className={`rounded-full px-3 py-1 text-sm ${discountedOnly ? "bg-clay-600 text-white" : "bg-clay-100 text-clay-700"}`}
         >
           {t("catalog.filterDiscounted")}
@@ -117,7 +112,6 @@ export function CatalogPage() {
             setPromotedOnly((v) => !v);
             resetToFirstPage();
           }}
-          style={promotedOnly ? accentStyle : undefined}
           className={`rounded-full px-3 py-1 text-sm ${promotedOnly ? "bg-clay-600 text-white" : "bg-clay-100 text-clay-700"}`}
         >
           {t("catalog.filterPromoted")}

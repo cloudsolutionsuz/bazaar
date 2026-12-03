@@ -15,6 +15,7 @@ export interface Tenant {
   telegramChatId: string | null;
   logoUrl: string | null;
   themeColor: string | null;
+  themeColorSecondary: string | null;
   description: string | null;
   isVip: boolean;
   inn: string | null;
