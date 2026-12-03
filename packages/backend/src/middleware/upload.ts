@@ -16,7 +16,7 @@ function withMulterErrorHandling(middleware: RequestHandler): RequestHandler {
 
 const imagesUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 1 * 1024 * 1024, files: 3 },
+  limits: { fileSize: 4 * 1024 * 1024, files: 3 },
   fileFilter: (_req, file, cb) => {
     if (!file.mimetype.startsWith("image/")) {
       cb(new Error("Only image files are allowed"));

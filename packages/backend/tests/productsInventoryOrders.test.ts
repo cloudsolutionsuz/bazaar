@@ -131,11 +131,11 @@ describeWithDb("products / inventory / orders (integration)", () => {
       expect(res.body.product.images[0].url).toMatch(/^\/uploads\/.+\.jpg$/);
     });
 
-    it("rejects an image file over 1MB and caps a product at 3 images", async () => {
+    it("rejects an image file over 4MB and caps a product at 3 images", async () => {
       const created = await request(app).post("/api/products").set(auth()).send({ name: "Image Limits", price: 1000 });
       const productId = created.body.product.id;
 
-      const oversized = Buffer.alloc(2 * 1024 * 1024, 0);
+      const oversized = Buffer.alloc(5 * 1024 * 1024, 0);
       const tooLarge = await request(app)
         .post(`/api/products/${productId}/images`)
         .set(auth())

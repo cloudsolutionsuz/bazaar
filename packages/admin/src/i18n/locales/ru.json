@@ -167,7 +167,7 @@
     "skuReadonlyHint": "SKU нельзя изменить после создания вариации",
     "images": "Фотографии",
     "uploadImages": "Загрузить фото",
-    "imageTooLarge": "Файл «{{name}}» больше 1 МБ — выберите файл поменьше",
+    "imageTooLarge": "Файл «{{name}}» больше 4 МБ — выберите файл поменьше",
     "statusActive": "Активен",
     "statusHidden": "Скрыт",
     "statusOutOfStock": "Нет в наличии",

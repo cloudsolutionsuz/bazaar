@@ -6,7 +6,7 @@ import { Button } from "../../components/ui/Button";
 import type { ProductImage } from "../../types/api";
 
 const MAX_IMAGES = 3;
-const MAX_FILE_SIZE = 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 export function ImagesManager({ productId, images }: { productId: string; images: ProductImage[] }) {
   const { t } = useTranslation();

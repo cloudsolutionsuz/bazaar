@@ -160,7 +160,7 @@
     "skuReadonlyHint": "Variant yaratilgandan keyin SKU o'zgartirilmaydi",
     "images": "Rasmlar",
     "uploadImages": "Rasm yuklash",
-    "imageTooLarge": "«{{name}}» fayli 1 MB dan katta — kichikroq fayl tanlang",
+    "imageTooLarge": "«{{name}}» fayli 4 MB dan katta — kichikroq fayl tanlang",
     "statusActive": "Faol",
     "statusHidden": "Yashirilgan",
     "statusOutOfStock": "Qolmagan",
