@@ -8,6 +8,7 @@ import { changeLanguage } from "../i18n/i18n";
 import { getMeta, trackPageView } from "../api/storefront";
 import { captureAgentRef } from "../utils/agentRef";
 import { buildThemeVars } from "../utils/colorPalette";
+import { SeasonalEffects } from "./SeasonalEffects";
 
 export function Layout() {
   const { t, i18n } = useTranslation();
@@ -31,6 +32,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-sand-50" style={themeVars as CSSProperties}>
+      <SeasonalEffects />
       <header className="sticky top-0 z-30 border-b border-clay-200 bg-sand-50/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-clay-700 sm:text-xl">
