@@ -18,18 +18,34 @@ export function BannerCarousel() {
   if (banners.length === 0) return null;
 
   const banner = banners[index % banners.length];
+
+  function goToNext() {
+    if (banners.length < 2) return;
+    setIndex((i) => (i + 1) % banners.length);
+  }
+
   const image = (
-    <img src={banner.imageUrl} alt="" className="h-40 w-full rounded-xl object-cover sm:h-56" />
+    <div key={banner.id} className="overflow-hidden rounded-xl [animation:banner-slide-in_0.35s_ease-out]">
+      <img src={banner.imageUrl} alt="" className="h-40 w-full object-cover sm:h-56" />
+    </div>
   );
 
   return (
     <div className="mb-6">
       {banner.linkUrl ? (
-        <a href={banner.linkUrl} target="_blank" rel="noreferrer">
+        <a
+          href={banner.linkUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={goToNext}
+          className={banners.length > 1 ? "cursor-pointer" : undefined}
+        >
           {image}
         </a>
       ) : (
-        image
+        <div onClick={goToNext} className={banners.length > 1 ? "cursor-pointer" : undefined}>
+          {image}
+        </div>
       )}
       {banners.length > 1 && (
         <div className="mt-2 flex justify-center gap-1.5">
