@@ -80,7 +80,9 @@ export async function handleClickWebhook(body: ClickWebhookBody) {
   const paymentId = body.merchant_trans_id;
   const action = Number(body.action);
 
-  const payment = await prisma.clickPayment.findUnique({ where: { id: paymentId }, include: { tenant: true } });
+  const payment = paymentId
+    ? await prisma.clickPayment.findUnique({ where: { id: paymentId }, include: { tenant: true } })
+    : null;
   if (!payment || !payment.tenant.clickSecretKey) {
     return { click_trans_id: clickTransId, merchant_trans_id: paymentId, error: -5, error_note: "Payment not found" };
   }
