@@ -102,6 +102,7 @@ export function ProductPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<SaleUnit>("PIECE");
   const [quantity, setQuantity] = useState(1);
+  const [quantityInput, setQuantityInput] = useState("1");
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [cartNotice, setCartNotice] = useState<{ text: string; ok: boolean } | null>(null);
@@ -165,11 +166,24 @@ export function ProductPage() {
   function selectVariant(variantId: string) {
     setSelectedVariantId(variantId);
     setQuantity(1);
+    setQuantityInput("1");
   }
 
   function selectUnit(unit: SaleUnit) {
     setSelectedUnit(unit);
     setQuantity(1);
+    setQuantityInput("1");
+  }
+
+  function commitQuantityInput() {
+    const parsed = Math.floor(Number(quantityInput));
+    if (quantityInput.trim() === "" || !Number.isFinite(parsed) || parsed < 1) {
+      setQuantityInput(String(quantity));
+      return;
+    }
+    const clamped = Math.max(1, Math.min(parsed, Math.max(1, maxUnits)));
+    setQuantity(clamped);
+    setQuantityInput(String(clamped));
   }
 
   function handleAddToCart() {
@@ -362,11 +376,12 @@ export function ProductPage() {
               type="number"
               min={1}
               max={Math.max(1, maxUnits)}
-              value={quantity}
+              value={quantityInput}
               disabled={outOfStock}
-              onChange={(e) => {
-                const wanted = Math.floor(Number(e.target.value)) || 1;
-                setQuantity(Math.max(1, Math.min(wanted, Math.max(1, maxUnits))));
+              onChange={(e) => setQuantityInput(e.target.value)}
+              onBlur={commitQuantityInput}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
               }}
               className="w-20 rounded border border-clay-200 px-2 py-1 text-sm"
             />
@@ -385,7 +400,7 @@ export function ProductPage() {
 
           <button
             onClick={handleAddToCart}
-            disabled={outOfStock}
+            disabled={outOfStock || quantityInput.trim() === ""}
             className="mt-4 w-full rounded-md bg-clay-600 px-4 py-3 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-40"
           >
             {outOfStock ? t("catalog.outOfStock") : t("product.addToCart")}
