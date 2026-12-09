@@ -276,18 +276,18 @@ export function CatalogPage() {
           <span>
             {t("catalog.page")} {page} / {totalPages}
           </span>
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-md bg-clay-100 px-3 py-1.5 text-clay-700 disabled:opacity-30"
+              className="rounded-lg bg-red-600 px-5 py-2.5 text-xl font-bold text-white shadow-sm hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:opacity-60"
             >
               ←
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-md bg-clay-100 px-3 py-1.5 text-clay-700 disabled:opacity-30"
+              className="rounded-lg bg-red-600 px-5 py-2.5 text-xl font-bold text-white shadow-sm hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:opacity-60"
             >
               →
             </button>
