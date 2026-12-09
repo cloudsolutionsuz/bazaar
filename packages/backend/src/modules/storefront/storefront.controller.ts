@@ -5,6 +5,7 @@ import * as bannersService from "../banners/banners.service";
 import * as magicBoxesService from "../magicBoxes/magicBoxes.service";
 import type { ListStorefrontProductsQuery, MyOrdersQuery, PushSubscribeInput, SendChatMessageInput, TrackPageViewInput } from "./storefront.schema";
 import type { CreateStorefrontOrderInput } from "../orders/orders.schema";
+import { isClickConfigured } from "../clickPayments/clickPayments.service";
 
 // What the shop pays its agents is none of the buyer's business - and on
 // the storefront "the buyer" is anyone who knows the phone number.
@@ -71,7 +72,10 @@ export async function listBanners(req: Request, res: Response): Promise<void> {
 
 export async function getMeta(req: Request, res: Response): Promise<void> {
   const { name, logoUrl, themeColor, themeColorSecondary, description, inn, companyName, contactPhone, instagram, facebook, youtube, minOrderAmount, paymentMethods, deliveryMinDays, deliveryMaxDays } = req.tenant!;
-  res.json({ name, logoUrl, themeColor, themeColorSecondary, description, inn, companyName, contactPhone, instagram, facebook, youtube, minOrderAmount, paymentMethods, deliveryMinDays, deliveryMaxDays });
+  res.json({
+    name, logoUrl, themeColor, themeColorSecondary, description, inn, companyName, contactPhone, instagram, facebook, youtube, minOrderAmount, paymentMethods, deliveryMinDays, deliveryMaxDays,
+    clickPaymentEnabled: isClickConfigured(req.tenant!),
+  });
 }
 
 export async function getPushVapidKey(req: Request, res: Response): Promise<void> {

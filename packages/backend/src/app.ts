@@ -30,6 +30,7 @@ import { videoBannersRouter } from "./modules/videoBanners/videoBanners.routes";
 import { magicBoxesRouter } from "./modules/magicBoxes/magicBoxes.routes";
 import { supportRouter } from "./modules/support/support.routes";
 import { agentsRouter } from "./modules/agents/agents.routes";
+import { clickPaymentsRouter } from "./modules/clickPayments/clickPayments.routes";
 
 export function createApp(): Express {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp(): Express {
   app.use("/api/inventory", inventoryRouter);
   app.use("/api/orders", ordersRouter);
   app.use("/api/storefront", storefrontRouter);
+  app.use("/api/click-payments", clickPaymentsRouter);
   app.use("/api/billing", billingRouter);
   app.use("/api/employees", employeesRouter);
   app.use("/api/finance", financeRouter);

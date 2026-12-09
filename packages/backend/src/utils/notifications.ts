@@ -20,3 +20,14 @@ export async function notifyPaymentExpiringSoon(chatId: string | null, amount: n
   const dateStr = dueDate.toLocaleDateString("ru-RU");
   await sendTelegramMessage(chatId, `Напоминание: счёт на ${amount.toLocaleString("ru-RU")} сум нужно оплатить до ${dateStr}, иначе магазин будет заблокирован.`);
 }
+
+// Click already took the customer's money at this point - this just flags
+// that the order itself couldn't be created (e.g. stock ran out while they
+// were paying), so staff can follow up and refund/fulfil manually.
+export async function notifyClickOrderCreationFailed(chatId: string | null, paymentId: string, amount: number, reason: string): Promise<void> {
+  if (!chatId) return;
+  await sendTelegramMessage(
+    chatId,
+    `⚠️ Click to'lovi (${amount.toLocaleString("ru-RU")} сум) qabul qilindi, lekin buyurtma yaratilmadi: ${reason}. To'lov ID: ${paymentId}`,
+  );
+}

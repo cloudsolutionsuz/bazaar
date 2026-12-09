@@ -85,6 +85,72 @@ interface CreateOrderOptions {
   agentRef?: string;
 }
 
+// Read-only pricing pass used to quote the amount a Click payment must
+// collect before the real order exists (see clickPayments.service.ts).
+// Mirrors createOrder's pricing math up to totalAmount - createOrder itself
+// remains the source of truth and recomputes everything fresh once payment
+// is confirmed, so any drift (stock, promo, loyalty) is caught there.
+export async function previewOrderAmount(tenantId: string, input: CreateOrderInput): Promise<number> {
+  const variantIds = input.items.map((i) => i.variantId);
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: variantIds }, tenantId },
+    include: { product: true },
+  });
+  const variantById = new Map(variants.map((v) => [v.id, v]));
+
+  const itemTotals = input.items.map((item) => {
+    const variant = variantById.get(item.variantId);
+    if (!variant) {
+      throw new AppError(400, "INVALID_VARIANT", `Variant ${item.variantId} not found`);
+    }
+    const basePrice = variant.priceOverride ?? variant.product.price;
+    const unitPrice = variant.product.discountPercent
+      ? Math.round(basePrice * (1 - variant.product.discountPercent / 100))
+      : basePrice;
+    const unit = item.unit ?? "PIECE";
+    const unitSize =
+      unit === "BOX" ? variant.product.piecesPerBox : unit === "BLOCK" ? variant.product.piecesPerBlock : 1;
+    if (!unitSize) {
+      throw new AppError(400, "INVALID_UNIT", `"${variant.product.name}" is not sold by ${unit.toLowerCase()}`);
+    }
+    return unitPrice * (item.quantity * unitSize);
+  });
+
+  const subtotal = itemTotals.reduce((sum, t) => sum + t, 0);
+
+  let discountAmount = 0;
+  if (input.promoCode) {
+    const promo = await validatePromoCode(tenantId, input.promoCode, subtotal);
+    discountAmount = promo.discountAmount;
+  }
+
+  const preLoyaltyTotal = subtotal - discountAmount;
+  const shippingCost = await getShippingCost(tenantId, input.addressRegion, preLoyaltyTotal);
+
+  let loyaltyPointsRedeemed = 0;
+  if ((input.loyaltyPointsToRedeem ?? 0) > 0) {
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { loyaltyEnabled: true, loyaltyMinRedeem: true },
+    });
+    if (tenant?.loyaltyEnabled) {
+      const existingCustomer = await prisma.customer.findUnique({
+        where: { tenantId_phone: { tenantId, phone: input.customerPhone } },
+        select: { loyaltyPoints: true },
+      });
+      if (existingCustomer) {
+        const available = existingCustomer.loyaltyPoints;
+        const minRedeem = tenant.loyaltyMinRedeem ?? 0;
+        if (available >= minRedeem && available > 0) {
+          loyaltyPointsRedeemed = Math.min(input.loyaltyPointsToRedeem!, available, preLoyaltyTotal + shippingCost);
+        }
+      }
+    }
+  }
+
+  return preLoyaltyTotal + shippingCost - loyaltyPointsRedeemed;
+}
+
 export async function createOrder(tenantId: string, userId: string | null, input: CreateOrderInput, options: CreateOrderOptions = {}) {
   const minOrderAmount = options.minOrderAmount ?? 0;
   await assertWithinPlanLimit(tenantId, "orders");

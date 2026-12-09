@@ -112,6 +112,7 @@ export interface TenantMeta {
   paymentMethods: string[];
   deliveryMinDays: number | null;
   deliveryMaxDays: number | null;
+  clickPaymentEnabled: boolean;
 }
 
 export interface ApiErrorBody {

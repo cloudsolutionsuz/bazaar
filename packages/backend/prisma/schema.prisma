@@ -89,15 +89,15 @@ enum AgentBonusType {
 }
 
 model Plan {
-  id                 String   @id @default(uuid())
-  code               String   @unique
-  name               String
-  priceSum           Int
-  maxProducts        Int?
-  maxOrdersPerMonth  Int?
-  maxEmployees       Int?
-  features           Json
-  createdAt          DateTime @default(now())
+  id                String   @id @default(uuid())
+  code              String   @unique
+  name              String
+  priceSum          Int
+  maxProducts       Int?
+  maxOrdersPerMonth Int?
+  maxEmployees      Int?
+  features          Json
+  createdAt         DateTime @default(now())
 
   tenants Tenant[]
 
@@ -105,72 +105,108 @@ model Plan {
 }
 
 model Tenant {
-  id           String       @id @default(uuid())
-  name         String
-  subdomain    String       @unique
-  status       TenantStatus @default(TRIAL)
-  planId       String
-  plan         Plan         @relation(fields: [planId], references: [id])
-  trialEndsAt  DateTime?
-  telegramChatId String?
-  logoUrl      String?
-  themeColor   String?
+  id                  String       @id @default(uuid())
+  name                String
+  subdomain           String       @unique
+  status              TenantStatus @default(TRIAL)
+  planId              String
+  plan                Plan         @relation(fields: [planId], references: [id])
+  trialEndsAt         DateTime?
+  telegramChatId      String?
+  logoUrl             String?
+  themeColor          String?
   themeColorSecondary String?
-  description  String?
-  isVip        Boolean      @default(false)
-  prepaidUntil DateTime?
-  inn          String?
-  companyName  String?
-  contactPhone String?
-  instagram    String?
-  facebook     String?
-  youtube      String?
-  loyaltyEnabled    Boolean @default(false)
-  loyaltyPointsRate Int     @default(1)
-  loyaltyMinRedeem  Int     @default(0)
-  minOrderAmount    Int     @default(0)
-  paymentMethods    String[] @default([])
-  deliveryMinDays   Int?
-  deliveryMaxDays   Int?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  description         String?
+  isVip               Boolean      @default(false)
+  prepaidUntil        DateTime?
+  inn                 String?
+  companyName         String?
+  contactPhone        String?
+  instagram           String?
+  facebook            String?
+  youtube             String?
+  loyaltyEnabled      Boolean      @default(false)
+  loyaltyPointsRate   Int          @default(1)
+  loyaltyMinRedeem    Int          @default(0)
+  minOrderAmount      Int          @default(0)
+  paymentMethods      String[]     @default([])
+  deliveryMinDays     Int?
+  deliveryMaxDays     Int?
+  // Per-tenant Click.uz merchant credentials. When all three are set, the
+  // storefront checkout restricts payment to Click and the order is only
+  // created once Click confirms the charge - see clickPayments.service.ts.
+  clickMerchantId     String?
+  clickServiceId      String?
+  clickSecretKey      String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 
-  users              User[]
-  categories         Category[]
-  products           Product[]
-  productVariants    ProductVariant[]
-  inventoryMovements InventoryMovement[]
-  orders             Order[]
-  invoices           BillingInvoice[]
-  transactions       Transaction[]
-  pageViews          PageView[]
-  customers          Customer[]
-  banners            Banner[]
-  suppliers          Supplier[]
-  cashRegisters      CashRegister[]
-  chatMessages       ChatMessage[]
-  pushSubscriptions  PushSubscription[]
-  promotions         Promotion[]
-  promoCodes         PromoCode[]
-  productReviews     ProductReview[]
-  deliveryZones      DeliveryZone[]
-  magicBoxes              MagicBox[]
-  adminPushSubscriptions  AdminPushSubscription[]
-  supportMessages         SupportMessage[]
-  agents                  Agent[]
-  agentPayouts            AgentPayout[]
+  users                  User[]
+  categories             Category[]
+  products               Product[]
+  productVariants        ProductVariant[]
+  inventoryMovements     InventoryMovement[]
+  orders                 Order[]
+  invoices               BillingInvoice[]
+  transactions           Transaction[]
+  pageViews              PageView[]
+  customers              Customer[]
+  banners                Banner[]
+  suppliers              Supplier[]
+  cashRegisters          CashRegister[]
+  chatMessages           ChatMessage[]
+  pushSubscriptions      PushSubscription[]
+  promotions             Promotion[]
+  promoCodes             PromoCode[]
+  productReviews         ProductReview[]
+  deliveryZones          DeliveryZone[]
+  magicBoxes             MagicBox[]
+  adminPushSubscriptions AdminPushSubscription[]
+  supportMessages        SupportMessage[]
+  agents                 Agent[]
+  agentPayouts           AgentPayout[]
+  clickPayments          ClickPayment[]
 
   @@map("tenants")
 }
 
+enum ClickPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+// A storefront order that requires payment up front via Click: created at
+// checkout with the priced-but-not-yet-persisted order input, then turned
+// into a real Order only once Click's webhook confirms the charge (see
+// clickPayments.service.ts). Keeps unpaid checkout attempts from reserving
+// stock or reaching the admin as real orders.
+model ClickPayment {
+  id           String             @id @default(uuid())
+  tenantId     String
+  tenant       Tenant             @relation(fields: [tenantId], references: [id])
+  orderInput   Json
+  agentRef     String?
+  amount       Int
+  status       ClickPaymentStatus @default(PENDING)
+  clickTransId String?
+  orderId      String?            @unique
+  order        Order?             @relation(fields: [orderId], references: [id])
+  errorMessage String?
+  createdAt    DateTime           @default(now())
+  paidAt       DateTime?
+
+  @@map("click_payments")
+}
+
 model BillingInvoice {
-  id                    String              @id @default(uuid())
+  id                    String               @id @default(uuid())
   tenantId              String
-  tenant                Tenant              @relation(fields: [tenantId], references: [id])
+  tenant                Tenant               @relation(fields: [tenantId], references: [id])
   planId                String
   planCode              String
   amount                Int
-  status                InvoiceStatus       @default(PENDING)
+  status                InvoiceStatus        @default(PENDING)
   periodStart           DateTime
   periodEnd             DateTime
   dueDate               DateTime
@@ -178,8 +214,8 @@ model BillingInvoice {
   provider              PaymentProviderType?
   providerTransactionId String?
   prepayMonths          Int?
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   @@index([tenantId])
   @@index([status])
@@ -367,9 +403,9 @@ model ProductVariant {
   orderItems         OrderItem[]
   inventoryMovements InventoryMovement[]
   magicBoxItems      MagicBoxItem[]
-  giftMagicBoxes     MagicBox[]         @relation("MagicBoxGift")
-  bxgyBuyRules       PromotionBxGy[]    @relation("BxGyBuy")
-  bxgyGetRules       PromotionBxGy[]    @relation("BxGyGet")
+  giftMagicBoxes     MagicBox[]          @relation("MagicBoxGift")
+  bxgyBuyRules       PromotionBxGy[]     @relation("BxGyBuy")
+  bxgyGetRules       PromotionBxGy[]     @relation("BxGyGet")
 
   @@unique([tenantId, sku])
   @@index([tenantId])
@@ -410,21 +446,21 @@ model Supplier {
 }
 
 model InventoryMovement {
-  id            String                @id @default(uuid())
-  tenantId      String
-  tenant        Tenant                @relation(fields: [tenantId], references: [id])
-  variantId     String
-  variant       ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  type          InventoryMovementType
-  quantity      Int
-  purchasePrice Int?
-  note          String?
-  orderId       String?
-  order         Order?                @relation(fields: [orderId], references: [id])
-  supplierId    String?
-  supplier      Supplier?             @relation(fields: [supplierId], references: [id])
+  id              String                @id @default(uuid())
+  tenantId        String
+  tenant          Tenant                @relation(fields: [tenantId], references: [id])
+  variantId       String
+  variant         ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  type            InventoryMovementType
+  quantity        Int
+  purchasePrice   Int?
+  note            String?
+  orderId         String?
+  order           Order?                @relation(fields: [orderId], references: [id])
+  supplierId      String?
+  supplier        Supplier?             @relation(fields: [supplierId], references: [id])
   createdByUserId String?
-  createdAt     DateTime              @default(now())
+  createdAt       DateTime              @default(now())
 
   @@index([tenantId])
   @@index([variantId])
@@ -433,47 +469,48 @@ model InventoryMovement {
 }
 
 model Order {
-  id               String      @id @default(uuid())
-  tenantId         String
-  tenant           Tenant      @relation(fields: [tenantId], references: [id])
-  customerId       String?
-  customer         Customer?   @relation(fields: [customerId], references: [id])
-  customerName     String
-  customerPhone    String
-  additionalPhones String[]    @default([])
+  id                    String       @id @default(uuid())
+  tenantId              String
+  tenant                Tenant       @relation(fields: [tenantId], references: [id])
+  customerId            String?
+  customer              Customer?    @relation(fields: [customerId], references: [id])
+  customerName          String
+  customerPhone         String
+  additionalPhones      String[]     @default([])
   // Nullable at the DB level so historical orders (predating structured
   // addresses) don't block the migration - createOrderSchema requires all
   // three for every new order regardless.
-  addressRegion    String?
-  addressDistrict  String?
-  addressMahalla   String?
-  addressNote      String?
-  status           OrderStatus @default(NEW)
-  courierName      String?
-  paymentMethod    String?
-  promoCodeId            String?
-  promoCode              PromoCode?  @relation(fields: [promoCodeId], references: [id])
-  discountAmount         Int         @default(0)
-  shippingCost           Int         @default(0)
-  loyaltyPointsEarned    Int         @default(0)
-  loyaltyPointsRedeemed  Int         @default(0)
-  totalAmount            Int
+  addressRegion         String?
+  addressDistrict       String?
+  addressMahalla        String?
+  addressNote           String?
+  status                OrderStatus  @default(NEW)
+  courierName           String?
+  paymentMethod         String?
+  promoCodeId           String?
+  promoCode             PromoCode?   @relation(fields: [promoCodeId], references: [id])
+  discountAmount        Int          @default(0)
+  shippingCost          Int          @default(0)
+  loyaltyPointsEarned   Int          @default(0)
+  loyaltyPointsRedeemed Int          @default(0)
+  totalAmount           Int
   // Set when the buyer arrived through an agent's referral link. agentBonus
   // stays null until the order is ARCHIVED (that's when the bonus is earned);
   // agentPayoutId is set once that bonus has been paid out from the Kassa.
-  agentId             String?
-  agent               Agent?       @relation(fields: [agentId], references: [id])
-  agentBonus          Int?
-  agentBonusAccruedAt DateTime?
-  agentPayoutId       String?
-  agentPayout         AgentPayout? @relation(fields: [agentPayoutId], references: [id])
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  agentId               String?
+  agent                 Agent?       @relation(fields: [agentId], references: [id])
+  agentBonus            Int?
+  agentBonusAccruedAt   DateTime?
+  agentPayoutId         String?
+  agentPayout           AgentPayout? @relation(fields: [agentPayoutId], references: [id])
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
 
-  items             OrderItem[]
-  statusHistory     OrderStatusHistory[]
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
   inventoryMovements InventoryMovement[]
-  transactions      Transaction[]
+  transactions       Transaction[]
+  clickPayment       ClickPayment?
 
   @@index([tenantId])
   @@index([tenantId, status])
@@ -582,16 +619,16 @@ model AdminPushSubscription {
 // carry its own discount and a date window, and the storefront's "Акции"
 // filter shows any product currently in an active, in-window promotion.
 model Promotion {
-  id              String   @id @default(uuid())
+  id              String    @id @default(uuid())
   tenantId        String
-  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  tenant          Tenant    @relation(fields: [tenantId], references: [id])
   name            String
   discountPercent Int?
   startsAt        DateTime?
   endsAt          DateTime?
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   products  PromotionProduct[]
   bxgyRules PromotionBxGy[]
@@ -643,7 +680,7 @@ model PromoCode {
   isActive        Boolean   @default(true)
   createdAt       DateTime  @default(now())
 
-  orders          Order[]
+  orders Order[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -688,30 +725,30 @@ model OrderItem {
 }
 
 model OrderStatusHistory {
-  id            String       @id @default(uuid())
-  orderId       String
-  order         Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  fromStatus    OrderStatus?
-  toStatus      OrderStatus
+  id              String       @id @default(uuid())
+  orderId         String
+  order           Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus      OrderStatus?
+  toStatus        OrderStatus
   changedByUserId String?
-  createdAt     DateTime     @default(now())
+  createdAt       DateTime     @default(now())
 
   @@index([orderId])
   @@map("order_status_history")
 }
 
 model DeliveryZone {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
-  name        String
-  regions     String[]
-  cost        Int
-  freeAbove   Int?
-  isActive    Boolean  @default(true)
-  position    Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  regions   String[]
+  cost      Int
+  freeAbove Int?
+  isActive  Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([tenantId])
   @@map("delivery_zones")

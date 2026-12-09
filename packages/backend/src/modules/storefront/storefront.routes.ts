@@ -7,6 +7,7 @@ import { createStorefrontOrderSchema } from "../orders/orders.schema";
 import { submitReviewSchema } from "../reviews/reviews.schema";
 import * as storefrontController from "./storefront.controller";
 import * as reviewsController from "../reviews/reviews.controller";
+import * as clickPaymentsController from "../clickPayments/clickPayments.controller";
 
 export const storefrontRouter = Router();
 
@@ -17,6 +18,8 @@ storefrontRouter.get("/brands", asyncHandler(storefrontController.listBrands));
 storefrontRouter.get("/products", validateQuery(listStorefrontProductsQuerySchema), asyncHandler(storefrontController.listProducts));
 storefrontRouter.get("/products/:id", asyncHandler(storefrontController.getProduct));
 storefrontRouter.post("/orders", validateBody(createStorefrontOrderSchema), asyncHandler(storefrontController.createOrder));
+storefrontRouter.post("/click/checkout", validateBody(createStorefrontOrderSchema), asyncHandler(clickPaymentsController.createCheckout));
+storefrontRouter.get("/click/payments/:id", asyncHandler(clickPaymentsController.getPayment));
 storefrontRouter.get("/orders/by-phone", validateQuery(myOrdersQuerySchema), asyncHandler(storefrontController.getMyOrders));
 storefrontRouter.get("/chat", validateQuery(myOrdersQuerySchema), asyncHandler(storefrontController.getChatMessages));
 storefrontRouter.post("/chat", validateBody(sendChatMessageSchema), asyncHandler(storefrontController.sendChatMessage));

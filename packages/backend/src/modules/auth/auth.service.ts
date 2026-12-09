@@ -15,10 +15,19 @@ import { isValidSubdomain } from "../tenants/constants";
 import type { LoginInput, RegisterInput } from "./auth.schema";
 
 // Everything else on the tenant (Telegram chat, plan, billing dates) is the
-// shop's own business.
-export function tenantForRole<T extends Tenant>(tenant: T | null, role: User["role"]): T | Pick<T, "id" | "name" | "subdomain" | "status"> | null {
-  if (!tenant || role !== "AGENT") return tenant;
-  return { id: tenant.id, name: tenant.name, subdomain: tenant.subdomain, status: tenant.status };
+// shop's own business. clickSecretKey never goes over the wire to anyone,
+// even the shop's own owner - nothing in the admin UI needs it, so there's
+// no reason to expose it.
+export function tenantForRole<T extends Tenant>(
+  tenant: T | null,
+  role: User["role"],
+): Omit<T, "clickSecretKey"> | Pick<T, "id" | "name" | "subdomain" | "status"> | null {
+  if (!tenant) return tenant;
+  if (role === "AGENT") {
+    return { id: tenant.id, name: tenant.name, subdomain: tenant.subdomain, status: tenant.status };
+  }
+  const { clickSecretKey: _clickSecretKey, ...rest } = tenant;
+  return rest;
 }
 
 export function toPublicUser(user: User) {

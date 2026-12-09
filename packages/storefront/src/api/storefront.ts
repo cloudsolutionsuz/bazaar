@@ -91,6 +91,30 @@ export function placeOrder(input: CheckoutInput): Promise<{ order: OrderResult }
   return apiRequest("/api/storefront/orders", { method: "POST", body: input });
 }
 
+export interface ClickCheckoutResult {
+  checkoutUrl: string;
+  paymentId: string;
+  amount: number;
+}
+
+export function createClickCheckout(input: CheckoutInput): Promise<ClickCheckoutResult> {
+  return apiRequest("/api/storefront/click/checkout", { method: "POST", body: input });
+}
+
+export type ClickPaymentStatus = "PENDING" | "PAID" | "FAILED";
+
+export interface ClickPayment {
+  id: string;
+  status: ClickPaymentStatus;
+  amount: number;
+  orderId: string | null;
+  errorMessage: string | null;
+}
+
+export function getClickPayment(id: string): Promise<{ payment: ClickPayment }> {
+  return apiRequest(`/api/storefront/click/payments/${id}`);
+}
+
 // Fire-and-forget: a tracking failure should never affect the shopper's
 // experience, so callers don't need to (and shouldn't) await or handle this.
 export function trackPageView(path: string): void {

@@ -82,7 +82,9 @@
     "paymentMethod": "To'lov usuli",
     "paymentCash": "Yetkazib berishda naqd",
     "paymentCard": "Yetkazib berishda karta",
+    "paymentClick": "Onlayn karta orqali (Click)",
     "submit": "Buyurtmani tasdiqlash",
+    "submitClick": "To'lovga o'tish",
     "errorInsufficientStock": "Afsuski, tovarning bir qismi allaqachon sotilgan — savatni yangilang",
     "errorLimitReached": "Do'kon hozircha buyurtma qabul qilmayapti, keyinroq urinib ko'ring",
     "promoCode": "Promokod",
@@ -118,6 +120,15 @@
     "total": "Summa",
     "backToShop": "Do'konga qaytish",
     "viewMyOrders": "Mening buyurtmalarim"
+  },
+  "clickPayment": {
+    "checkingTitle": "To'lov tekshirilmoqda…",
+    "checkingMessage": "Biroz kuting, Click orqali to'lovingizni tasdiqlayapmiz. Bu sahifani yopmang.",
+    "paidTitle": "To'lov muvaffaqiyatli o'tdi!",
+    "paidMessage": "Buyurtmangiz qabul qilindi. Sotuvchi siz bilan ko'rsatilgan telefon orqali bog'lanadi.",
+    "failedTitle": "To'lov amalga oshmadi",
+    "failedMessage": "To'lov bekor qilindi yoki yakunlanmadi. Buyurtma rasmiylashtirilmadi — qayta urinib ko'ring.",
+    "tryAgain": "Qayta urinish"
   },
   "myOrders": {
     "navLink": "Mening buyurtmalarim",

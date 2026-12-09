@@ -38,6 +38,7 @@ export function CheckoutPage() {
   const { unlockedIds: magicBoxIds } = useMagicBoxes();
   const metaQuery = useQuery({ queryKey: ["tenant-meta"], queryFn: storefrontApi.getMeta });
   const meta = metaQuery.data;
+  const clickPaymentEnabled = meta?.clickPaymentEnabled ?? false;
   const configuredPaymentMethods = meta?.paymentMethods?.length ? meta.paymentMethods : null;
 
   const [customerName, setCustomerName] = useState("");
@@ -151,7 +152,7 @@ export function CheckoutPage() {
 
     setSubmitting(true);
     try {
-      const result = await storefrontApi.placeOrder({
+      const orderInput = {
         customerName,
         customerPhone: toFullUzPhone(customerPhone),
         additionalPhones: [secondPhone, ...filledExtraPhones].map(toFullUzPhone),
@@ -159,13 +160,21 @@ export function CheckoutPage() {
         addressDistrict,
         addressMahalla,
         addressNote: addressNote || undefined,
-        paymentMethod: paymentMethod || undefined,
+        paymentMethod: clickPaymentEnabled ? "card" : paymentMethod || undefined,
         promoCode: appliedPromo?.code,
         loyaltyPointsToRedeem: loyaltyDiscount > 0 ? loyaltyDiscount : undefined,
         items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity, unit: i.unit, unitSize: i.unitSize })),
         magicBoxIds: magicBoxIds.length > 0 ? magicBoxIds : undefined,
         agentRef: getAgentRef(),
-      });
+      };
+
+      if (clickPaymentEnabled) {
+        const result = await storefrontApi.createClickCheckout(orderInput);
+        window.location.href = result.checkoutUrl;
+        return;
+      }
+
+      const result = await storefrontApi.placeOrder(orderInput);
       clear();
       navigate("/order-confirmation", { state: { order: result.order } });
     } catch (err) {
@@ -282,7 +291,9 @@ export function CheckoutPage() {
         <div>
           <label className={labelClass}>{t("checkout.paymentMethod")}</label>
           <div className="flex flex-wrap gap-4 text-sm">
-            {configuredPaymentMethods === null ? (
+            {clickPaymentEnabled ? (
+              <span className="flex items-center gap-2 font-medium text-gray-900">{t("checkout.paymentClick")}</span>
+            ) : configuredPaymentMethods === null ? (
               <>
                 <label className="flex items-center gap-2">
                   <input type="radio" name="paymentMethod" checked={paymentMethod === "cash"} onChange={() => setPaymentMethod("cash")} />
@@ -436,7 +447,7 @@ export function CheckoutPage() {
           disabled={submitting || belowMinimum || metaQuery.isLoading}
           className="w-full rounded-md bg-clay-600 px-4 py-3 text-sm font-medium text-white hover:bg-clay-700 disabled:opacity-50"
         >
-          {t("checkout.submit")}
+          {clickPaymentEnabled ? t("checkout.submitClick") : t("checkout.submit")}
         </button>
       </form>
     </div>

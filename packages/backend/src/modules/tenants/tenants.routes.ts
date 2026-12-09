@@ -88,7 +88,8 @@ tenantsRouter.patch(
         ...(deliveryMaxDays !== undefined ? { deliveryMaxDays } : {}),
       },
     });
-    res.json({ tenant });
+    const { clickSecretKey: _clickSecretKey, ...publicTenant } = tenant;
+    res.json({ tenant: publicTenant });
   }),
 );
 
@@ -111,6 +112,7 @@ tenantsRouter.post(
       where: { id: req.authUser!.tenantId! },
       data: { logoUrl },
     });
-    res.json({ tenant });
+    const { clickSecretKey: _clickSecretKey, ...publicTenant } = tenant;
+    res.json({ tenant: publicTenant });
   }),
 );
