@@ -349,29 +349,33 @@ model Category {
 }
 
 model Product {
-  id              String        @id @default(uuid())
-  tenantId        String
-  tenant          Tenant        @relation(fields: [tenantId], references: [id])
-  categoryId      String?
-  category        Category?     @relation(fields: [categoryId], references: [id])
-  name            String
-  description     String?
-  descriptionRu   String?
-  descriptionUz   String?
-  price           Int
-  discountPercent Int?
+  id               String        @id @default(uuid())
+  tenantId         String
+  tenant           Tenant        @relation(fields: [tenantId], references: [id])
+  categoryId       String?
+  category         Category?     @relation(fields: [categoryId], references: [id])
+  name             String
+  description      String?
+  descriptionRu    String?
+  descriptionUz    String?
+  price            Int
+  discountPercent  Int?
+  // Smallest number of pieces a storefront order may contain for this
+  // product, regardless of unit (PIECE/BLOCK/BOX are all converted to
+  // pieces before the check). Null/1 means no minimum.
+  minOrderQuantity Int?
   // Packaging: how many pieces one block / one box holds. Stock and prices
   // always stay per piece - these only let the storefront sell in multiples.
-  piecesPerBlock  Int?
-  piecesPerBox    Int?
-  brand           String?
-  color           String?
-  code            String?
-  currency        String        @default("UZS")
-  status          ProductStatus @default(ACTIVE)
-  position        Int           @default(0)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  piecesPerBlock   Int?
+  piecesPerBox     Int?
+  brand            String?
+  color            String?
+  code             String?
+  currency         String        @default("UZS")
+  status           ProductStatus @default(ACTIVE)
+  position         Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   variants   ProductVariant[]
   images     ProductImage[]

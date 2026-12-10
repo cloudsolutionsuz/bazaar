@@ -146,6 +146,8 @@
     "descriptionUzPlaceholder": "Tavsif o'zbek tilida",
     "price": "Цена",
     "discount": "Скидка",
+    "minOrderQuantity": "Мин. количество в заказе",
+    "minOrderQuantityHint": "Покупатель сможет оформить заказ только от этого количества штук. Оставьте пустым, если ограничения нет.",
     "currency": "Валюта",
     "brand": "Бренд",
     "color": "Цвет",

@@ -26,6 +26,7 @@
     "description": "Tavsifi",
     "variant": "Variant",
     "quantity": "Miqdori",
+    "minOrderQuantityNotice": "Buyurtma uchun eng kam miqdor: {{count}} dona.",
     "addToCart": "Savatga",
     "added": "Savatga qo'shildi",
     "discountPercent": "-{{percent}}%",
@@ -110,6 +111,7 @@
     "secondPhone": "Ikkinchi telefon raqam",
     "errorPhone": "Ikkala telefon raqamni ham to'liq kiriting: har biri 9 ta raqam",
     "errorInvalidUnit": "Tovarlardan birining korobka/blok o'lchami o'zgargan yoki u endi shunday sotilmaydi — uni savatdan o'chirib, qaytadan qo'shing",
+    "errorMinQuantity": "Tovarlardan biri uchun belgilangan eng kam miqdordan kam buyurtma qilyapsiz — savatni tekshiring",
     "errorValidation": "Ma'lumotlar noto'g'ri kiritilgan — maydonlarni tekshirib, qayta urinib ko'ring",
     "errorGeneric": "Buyurtmani yuborib bo'lmadi. Qayta urinib ko'ring"
   },

@@ -84,6 +84,7 @@ export interface Product {
   descriptionUz: string | null;
   price: number;
   discountPercent: number | null;
+  minOrderQuantity: number | null;
   piecesPerBlock: number | null;
   piecesPerBox: number | null;
   brand: string | null;

@@ -14,6 +14,7 @@ describeWithDb("storefront (integration)", () => {
   let activeProductId: string;
   let activeVariantId: string;
   let hiddenProductId: string;
+  let minQtyVariantId: string;
   let host: string;
 
   function auth() {
@@ -39,6 +40,14 @@ describeWithDb("storefront (integration)", () => {
       variants: [{ sku: `SF-HIDDEN-${Date.now()}`, stockQuantity: 5 }],
     });
     hiddenProductId = hidden.body.product.id;
+
+    const minQty = await request(app).post("/api/products").set(auth()).send({
+      name: "Gift Set",
+      price: 7000,
+      minOrderQuantity: 5,
+      variants: [{ sku: `SF-MINQTY-${Date.now()}`, stockQuantity: 50 }],
+    });
+    minQtyVariantId = minQty.body.product.variants[0].id;
   });
 
   afterAll(async () => {
@@ -89,6 +98,30 @@ describeWithDb("storefront (integration)", () => {
 
     const movement = await prisma.inventoryMovement.findFirstOrThrow({ where: { orderId: res.body.order.id } });
     expect(movement.createdByUserId).toBeNull();
+  });
+
+  it("rejects an order below a product's minimum order quantity", async () => {
+    const res = await request(app).post("/api/storefront/orders").set("Host", host).send({
+      customerName: "Guest Buyer",
+      customerPhone: "+998901112244",
+      ...SECOND_PHONE,
+      ...DEFAULT_ADDRESS,
+      items: [{ variantId: minQtyVariantId, quantity: 3 }],
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("MIN_QUANTITY");
+  });
+
+  it("accepts an order at exactly a product's minimum order quantity", async () => {
+    const res = await request(app).post("/api/storefront/orders").set("Host", host).send({
+      customerName: "Guest Buyer",
+      customerPhone: "+998901112255",
+      ...SECOND_PHONE,
+      ...DEFAULT_ADDRESS,
+      items: [{ variantId: minQtyVariantId, quantity: 5 }],
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.order.totalAmount).toBe(35000);
   });
 
   it("tracks a page view without authentication", async () => {

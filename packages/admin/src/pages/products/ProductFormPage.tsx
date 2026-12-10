@@ -36,6 +36,7 @@ export function ProductFormPage() {
   const [descriptionTab, setDescriptionTab] = useState<"default" | "ru" | "uz">("default");
   const [price, setPrice] = useState("");
   const [discountPercent, setDiscountPercent] = useState("");
+  const [minOrderQuantity, setMinOrderQuantity] = useState("");
   const [piecesPerBlock, setPiecesPerBlock] = useState("");
   const [piecesPerBox, setPiecesPerBox] = useState("");
   const [packError, setPackError] = useState(false);
@@ -57,6 +58,7 @@ export function ProductFormPage() {
       setDescriptionUz(product.descriptionUz ?? "");
       setPrice(String(product.price));
       setDiscountPercent(product.discountPercent ? String(product.discountPercent) : "");
+      setMinOrderQuantity(product.minOrderQuantity ? String(product.minOrderQuantity) : "");
       setPiecesPerBlock(product.piecesPerBlock ? String(product.piecesPerBlock) : "");
       setPiecesPerBox(product.piecesPerBox ? String(product.piecesPerBox) : "");
       setBrand(product.brand ?? "");
@@ -108,6 +110,7 @@ export function ProductFormPage() {
       descriptionUz: descriptionUz || undefined,
       price: Number(price),
       discountPercent: discountPercent ? Number(discountPercent) : undefined,
+      minOrderQuantity: minOrderQuantity ? Number(minOrderQuantity) : undefined,
       brand: brand || undefined,
       color: color || undefined,
       code: code || undefined,
@@ -247,6 +250,17 @@ export function ProductFormPage() {
                     <label className="mb-1 block text-xs text-gray-500">{t("products.discount")}, %</label>
                     <Input type="number" min={0} max={99} value={discountPercent} onChange={(e) => setDiscountPercent(e.target.value)} className="w-full" />
                   </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-gray-500">{t("products.minOrderQuantity")}</label>
+                  <NumberInput
+                    min={1}
+                    value={minOrderQuantity}
+                    onChange={(e) => setMinOrderQuantity(e.target.value)}
+                    placeholder="—"
+                    className="w-full text-left"
+                  />
+                  <p className="mt-1 text-xs text-gray-500">{t("products.minOrderQuantityHint")}</p>
                 </div>
               </div>
             </div>

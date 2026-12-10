@@ -34,6 +34,7 @@ export interface CreateProductInput {
   descriptionUz?: string;
   price: number;
   discountPercent?: number;
+  minOrderQuantity?: number;
   piecesPerBlock?: number;
   piecesPerBox?: number;
   brand?: string;
@@ -50,7 +51,8 @@ export function createProduct(input: CreateProductInput): Promise<{ product: Pro
 }
 
 // null clears a pack size (the product goes back to being sold by the piece only).
-export type UpdateProductInput = Partial<Omit<CreateProductInput, "variants" | "piecesPerBlock" | "piecesPerBox">> & {
+export type UpdateProductInput = Partial<Omit<CreateProductInput, "variants" | "piecesPerBlock" | "piecesPerBox" | "minOrderQuantity">> & {
+  minOrderQuantity?: number | null;
   piecesPerBlock?: number | null;
   piecesPerBox?: number | null;
 };

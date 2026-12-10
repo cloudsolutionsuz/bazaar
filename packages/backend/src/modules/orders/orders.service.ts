@@ -113,7 +113,15 @@ export async function previewOrderAmount(tenantId: string, input: CreateOrderInp
     if (!unitSize) {
       throw new AppError(400, "INVALID_UNIT", `"${variant.product.name}" is not sold by ${unit.toLowerCase()}`);
     }
-    return unitPrice * (item.quantity * unitSize);
+    const quantity = item.quantity * unitSize;
+    if (variant.product.minOrderQuantity && quantity < variant.product.minOrderQuantity) {
+      throw new AppError(
+        400,
+        "MIN_QUANTITY",
+        `"${variant.product.name}" must be ordered in quantities of at least ${variant.product.minOrderQuantity}`,
+      );
+    }
+    return unitPrice * quantity;
   });
 
   const subtotal = itemTotals.reduce((sum, t) => sum + t, 0);
@@ -190,6 +198,13 @@ export async function createOrder(tenantId: string, userId: string | null, input
       throw new AppError(409, "UNIT_SIZE_CHANGED", `The pack size of "${variant.product.name}" has changed`);
     }
     const quantity = item.quantity * unitSize;
+    if (variant.product.minOrderQuantity && quantity < variant.product.minOrderQuantity) {
+      throw new AppError(
+        400,
+        "MIN_QUANTITY",
+        `"${variant.product.name}" must be ordered in quantities of at least ${variant.product.minOrderQuantity}`,
+      );
+    }
     return { variantId: item.variantId, quantity, unitPrice, totalPrice: unitPrice * quantity, unit, unitSize };
   });
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -103,6 +103,18 @@ export function ProductPage() {
   const [selectedUnit, setSelectedUnit] = useState<SaleUnit>("PIECE");
   const [quantity, setQuantity] = useState(1);
   const [quantityInput, setQuantityInput] = useState("1");
+
+  // Products with a minimum order quantity start the buyer there instead of
+  // at 1 - only once, when the product first loads.
+  useEffect(() => {
+    if (!product || !product.minOrderQuantity || product.minOrderQuantity <= 1) return;
+    const defaultUnit = unitOptionsFor(product).find((o) => o.unit === "PIECE")!;
+    const minUnits = Math.max(1, Math.ceil(product.minOrderQuantity / defaultUnit.size));
+    setQuantity(minUnits);
+    setQuantityInput(String(minUnits));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [cartNotice, setCartNotice] = useState<{ text: string; ok: boolean } | null>(null);
@@ -163,25 +175,37 @@ export function ProductPage() {
   const packPrice = unitPrice * unitOption.size;
   const outOfStock = variant.stockQuantity === 0;
 
+  // How many of the given unit it takes to reach the product's minimum
+  // order quantity (in pieces). 1 when there's no minimum.
+  function minUnitsFor(unitSize: number): number {
+    return product!.minOrderQuantity && product!.minOrderQuantity > 1
+      ? Math.max(1, Math.ceil(product!.minOrderQuantity / unitSize))
+      : 1;
+  }
+
   function selectVariant(variantId: string) {
     setSelectedVariantId(variantId);
-    setQuantity(1);
-    setQuantityInput("1");
+    const min = minUnitsFor(unitOption.size);
+    setQuantity(min);
+    setQuantityInput(String(min));
   }
 
   function selectUnit(unit: SaleUnit) {
     setSelectedUnit(unit);
-    setQuantity(1);
-    setQuantityInput("1");
+    const size = unitOptions.find((o) => o.unit === unit)?.size ?? 1;
+    const min = minUnitsFor(size);
+    setQuantity(min);
+    setQuantityInput(String(min));
   }
 
   function commitQuantityInput() {
     const parsed = Math.floor(Number(quantityInput));
+    const min = minUnitsFor(unitOption.size);
     if (quantityInput.trim() === "" || !Number.isFinite(parsed) || parsed < 1) {
       setQuantityInput(String(quantity));
       return;
     }
-    const clamped = Math.max(1, Math.min(parsed, Math.max(1, maxUnits)));
+    const clamped = Math.max(min, Math.min(parsed, Math.max(min, maxUnits)));
     setQuantity(clamped);
     setQuantityInput(String(clamped));
   }
@@ -197,6 +221,7 @@ export function ProductPage() {
         originalPrice: basePrice,
         unit: unitOption.unit,
         unitSize: unitOption.size,
+        minQuantity: minUnitsFor(unitOption.size),
         imageUrl: product!.images[0]?.url ?? null,
         maxStock: variant.stockQuantity,
       },
@@ -374,7 +399,7 @@ export function ProductPage() {
             <label className="text-sm font-medium text-gray-700">{t("product.quantity")}</label>
             <input
               type="number"
-              min={1}
+              min={minUnitsFor(unitOption.size)}
               max={Math.max(1, maxUnits)}
               value={quantityInput}
               disabled={outOfStock}
@@ -397,6 +422,11 @@ export function ProductPage() {
               </span>
             )}
           </div>
+          {!!product.minOrderQuantity && product.minOrderQuantity > 1 && !outOfStock && (
+            <p className="mt-1 text-xs text-amber-700">
+              {t("product.minOrderQuantityNotice", { count: product.minOrderQuantity })}
+            </p>
+          )}
 
           <button
             onClick={handleAddToCart}

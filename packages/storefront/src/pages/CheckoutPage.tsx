@@ -22,6 +22,7 @@ const ORDER_ERROR_KEYS: Record<string, string> = {
   PLAN_LIMIT_REACHED: "checkout.errorLimitReached",
   INVALID_UNIT: "checkout.errorInvalidUnit",
   UNIT_SIZE_CHANGED: "checkout.errorInvalidUnit",
+  MIN_QUANTITY: "checkout.errorMinQuantity",
   VALIDATION_ERROR: "checkout.errorValidation",
 };
 

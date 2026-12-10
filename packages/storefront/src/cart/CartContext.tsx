@@ -14,6 +14,9 @@ export interface CartItem {
   unit: SaleUnit;
   unitSize: number;
   quantity: number;
+  // Smallest `quantity` (in this same unit) the product may be ordered in.
+  // 1 when the shop set no minimum.
+  minQuantity: number;
   imageUrl: string | null;
   maxStock: number;
 }
@@ -55,7 +58,12 @@ function loadCart(): CartItem[] {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((i): i is CartItem => typeof i?.variantId === "string" && typeof i.quantity === "number" && i.quantity > 0)
-      .map((i) => ({ ...i, unit: i.unit ?? "PIECE", unitSize: i.unitSize && i.unitSize > 0 ? i.unitSize : 1 }));
+      .map((i) => ({
+        ...i,
+        unit: i.unit ?? "PIECE",
+        unitSize: i.unitSize && i.unitSize > 0 ? i.unitSize : 1,
+        minQuantity: i.minQuantity && i.minQuantity > 0 ? i.minQuantity : 1,
+      }));
   } catch {
     return [];
   }
@@ -98,8 +106,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) =>
       prev.map((i) => {
         if (cartLineKey(i) !== key) return i;
-        const wanted = Number.isFinite(quantity) ? Math.floor(quantity) : 1;
-        return { ...i, quantity: Math.max(1, Math.min(wanted, maxUnits(prev, i))) };
+        const wanted = Number.isFinite(quantity) ? Math.floor(quantity) : i.minQuantity;
+        return { ...i, quantity: Math.max(i.minQuantity, Math.min(wanted, maxUnits(prev, i))) };
       }),
     );
   }

@@ -48,10 +48,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                         {t("units.withSize", { unit: t(UNIT_LABEL_KEYS[item.unit]), count: item.unitSize })}
                       </div>
                     )}
+                    {item.minQuantity > 1 && (
+                      <div className="text-xs text-amber-700">
+                        {t("product.minOrderQuantityNotice", { count: item.minQuantity * item.unitSize })}
+                      </div>
+                    )}
                     <div className="mt-1 flex items-center gap-2">
                       <input
                         type="number"
-                        min={1}
+                        min={item.minQuantity}
                         value={item.quantity}
                         onChange={(e) => updateQuantity(key, Number(e.target.value))}
                         className="w-16 rounded border border-clay-200 px-2 py-1 text-sm"
