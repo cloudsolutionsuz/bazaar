@@ -292,9 +292,19 @@ export function ProductPage() {
           )}
 
           <div
-            className="flex aspect-video cursor-zoom-in items-center justify-center overflow-hidden rounded-xl bg-sand-100"
+            className="relative flex aspect-video cursor-zoom-in items-center justify-center overflow-hidden rounded-xl bg-sand-100"
             onClick={() => product.images[activeImage] && setLightboxOpen(true)}
           >
+            {hasDiscount && (
+              <span className="absolute left-2 top-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+                {t("product.discountPercent", { percent: product.discountPercent })}
+              </span>
+            )}
+            {product.promotionName && (
+              <span className="absolute right-2 top-2 z-10 max-w-[60%] truncate rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">
+                {product.promotionName}
+              </span>
+            )}
             {product.images[activeImage] ? (
               <img src={product.images[activeImage].url} alt={product.name} className="h-full w-full object-contain" />
             ) : (
